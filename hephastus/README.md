@@ -76,6 +76,43 @@ In Render, open the service's **Environment** tab, change a value, and save. Ren
 
 Changing `SESSION_SECRET` logs out every device.
 
+## Falcon Enterprise as a phone app
+
+The same server can also run **Falcon Enterprise** as its own app at `https://<your-address>/falcon/`, with its own icon, full screen, a login, and offline use. It is the same Falcon Enterprise page as in Claude, in a new shell: nothing about the page is copied or rewritten.
+
+It stays free: Render free plan, Upstash free plan, and no Claude API use (the daily safe sheet is read by a built-in reader, not by Claude).
+
+**Falcon's pages and data never go into this repository**, because it is public. You upload them to your server as one file, a *Falcon bundle*.
+
+### Set it up
+
+1. Make sure the Upstash settings are filled in on Render (see step 2 above). Render's free plan forgets files on restart, so Falcon's data must live in Upstash.
+2. Get a Falcon bundle file (`falcon-bundle.json`) made from Falcon Enterprise in Claude. It holds the app's pages and, if you want, all its data.
+3. Open `https://<your-address>/falcon/`, log in with your Hephastus password, and on the setup page choose the bundle file.
+4. Install it on your phone:
+   - **Android (Chrome):** open the address, then menu ⋮ > **Install app** (or **Add to Home screen**).
+   - **iPhone (Safari):** open the address, then Share > **Add to Home Screen**.
+
+### The daily safe sheet
+
+On the **Safe** tab, tap **Choose PDF or photo** and pick the day's `حركه خزينه` PDF. The free reader splits each voucher into its lines, checks opening + in − out = closing and the holders + cash in the safe, and shows it all before anything is saved. It reads the PDF exported from Excel; photos of the sheet need Claude, so use the PDF.
+
+- **Android:** in WhatsApp, long-press the PDF > Share > **Falcon**: it opens straight on the Safe tab.
+- **iPhone:** in WhatsApp, open the PDF > Share > **Save to Files**, then choose it in Falcon.
+
+### Good to know
+
+- The phone keeps a full copy of the data, so the app opens and shows everything without internet. Changes made offline are sent when the connection is back; a small badge at the bottom says when you're offline or saving.
+- You stay logged in while you keep using the app.
+- Not available in the phone app: asking Claude, and file attachments (receipts, scanned documents); those stay in Falcon Enterprise in Claude. Asking Claude can be switched on by setting `FALCON_AI` to `on` in Render, but every question is then paid per use.
+- A new Falcon version from Claude needs a new bundle upload (app only; your data stays).
+
+Make a bundle (on a computer, from the artifact's files and its data exports):
+
+```bash
+node scripts/falcon-bundle.mjs --app <artifact files folder> --data <exports folder> --version v20 --out falcon-bundle.json
+```
+
 ## For developers
 
 ```bash

@@ -18,5 +18,7 @@ export function loadConfig(env = process.env) {
       ? { url: env.UPSTASH_REDIS_REST_URL, token: env.UPSTASH_REDIS_REST_TOKEN }
       : null,
     dataDir: env.DATA_DIR || "./data",
+    // The Falcon app's "Ask" and "read this sheet" use the paid Claude API, so they stay off unless switched on.
+    falconAi: env.FALCON_AI === "on",
   };
 }

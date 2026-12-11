@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#22267a">
+<title>Falcon Enterprise · Setup</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;overflow-x:hidden}
+  body{background:#eef1f5;color:#14163a;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px}
+  main{max-width:560px;margin:0 auto}
+  header{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+  header img{width:48px;height:48px;border-radius:12px}
+  h1{font-size:19px;margin:0}
+  section{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  h2{font-size:15px;margin:0 0 8px}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+  dt{opacity:.65}
+  dd{margin:0;overflow-wrap:anywhere}
+  .warn{background:#fff4d6;border-left:4px solid #d9a21b}
+  .bad{background:#ffe3e4;border-left:4px solid #e3262f}
+  button,label.btn{display:inline-block;font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 16px;background:#22267a;color:#fff;cursor:pointer}
+  button.secondary{background:#e4e7ef;color:#14163a}
+  #msg{margin-top:10px;white-space:pre-wrap}
+  a{color:#22267a}
+</style>
+</head>
+<body>
+<main>
+  <header><img src="/falcon/icon.svg" alt=""><div><h1>Falcon Enterprise setup</h1><div style="opacity:.7;font-size:13px">Load the app and its data onto this server</div></div></header>
+  <section id="state"><h2>This server</h2><p>Checking…</p></section>
+  <section>
+    <h2>Upload a Falcon bundle</h2>
+    <p>A Falcon bundle is one <b>.json</b> file with the app's pages and, if you choose, all its data, made from Falcon Enterprise in Claude. Uploading data <b>replaces</b> all Falcon data on this server.</p>
+    <label class="btn">Choose bundle file<input id="file" type="file" accept=".json,application/json" hidden></label>
+    <div id="msg" role="status"></div>
+  </section>
+  <p><a href="/falcon/">Open Falcon Enterprise</a></p>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  async function loadState() {
+    const r = await fetch("/api/falcon/info");
+    if (r.status === 401) { location.href = "/falcon/login.html?next=/falcon/setup.html"; return; }
+    const i = await r.json();
+    const box = $("state");
+    box.className = i.durable ? "" : "bad";
+    box.innerHTML = `<h2>This server</h2><dl>
+      <dt>App</dt><dd>${i.app ? esc(i.app.version || "uploaded") + " · " + esc(i.app.files) + " files · " + esc(new Date(i.app.uploaded).toLocaleString()) : "not uploaded yet"}</dd>
+      <dt>Storage</dt><dd>${i.store === "upstash" ? "Upstash (kept safely)" : "files on this computer"}</dd>
+      <dt>Ask Claude</dt><dd>${i.ai ? "on (paid per question)" : "off (free); safe sheets are read by the free reader"}</dd></dl>
+      ${i.durable ? "" : "<p><b>Warning:</b> this server forgets files when it restarts. Add the free Upstash settings before uploading data.</p>"}`;
+  }
+  $("file").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    const msg = $("msg");
+    let bundle;
+    try { bundle = JSON.parse(await f.text()); } catch (_) { msg.textContent = "That file is not a Falcon bundle (it is not JSON)."; return; }
+    const docs = Array.isArray(bundle.docs) ? bundle.docs.length : 0;
+    const files = bundle.app && bundle.app.files ? Object.keys(bundle.app.files).length : 0;
+    const what = [files ? `the app (${files} files${bundle.app.version ? ", " + bundle.app.version : ""})` : "", docs ? `${docs} data records, replacing all data here` : ""].filter(Boolean).join(" and ");
+    if (!what) { msg.textContent = "That bundle is empty."; return; }
+    if (!confirm(`Upload ${what}?`)) return;
+    msg.textContent = "Uploading…";
+    const r = await fetch("/api/falcon/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(bundle) });
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok) { msg.textContent = "Upload failed: " + (b.error || r.status); return; }
+    msg.textContent = "Done. " + (b.app ? `App ${b.app.version || ""} loaded. ` : "") + (b.data ? `${b.data.count} data records loaded; every phone reloads them on its next sync.` : "");
+    loadState();
+  });
+  loadState().catch(() => { $("state").innerHTML = "<h2>This server</h2><p>Could not reach the server.</p>"; });
+</script>
+</body>
+</html>

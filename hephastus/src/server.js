@@ -5,9 +5,18 @@ import { pathToFileURL } from "node:url";
 import { loadConfig } from "./config.js";
 import { createStore } from "./store.js";
 import { createAssistant } from "./assistant.js";
+import Anthropic from "@anthropic-ai/sdk";
+import { createFalcon, FALCON_CSP } from "./falcon.js";
+import { createFalconStore } from "./falcon-store.js";
 
 const SESSION_DAYS = 30;
 const MAX_BODY_BYTES = 64 * 1024;
+// Falcon writes and photos of sheets are bigger; a full bundle (app + data) is a few MB.
+const FALCON_BODY_BYTES = 8 * 1024 * 1024;
+const FALCON_BUNDLE_BYTES = 40 * 1024 * 1024;
+// A phone that keeps using the Falcon app stays logged in: its session is renewed
+// when fewer than this many days are left.
+const RENEW_DAYS = 20;
 const MAX_MESSAGE_CHARS = 20000;
 // After this many wrong passwords, logins pause for the rest of the window.
 const MAX_FAILED_LOGINS = 10;
@@ -32,10 +41,15 @@ export function createSessionToken(secret, now = Date.now()) {
 }
 
 export function isValidSession(token, secret, now = Date.now()) {
-  if (!token) return false;
+  return sessionExpiry(token, secret, now) !== null;
+}
+
+// The expiry time of a valid session, or null.
+export function sessionExpiry(token, secret, now = Date.now()) {
+  if (!token) return null;
   const [expires, signature] = token.split(".");
-  if (!expires || !signature || !safeEqual(signature, sign(expires, secret))) return false;
-  return Number(expires) > now;
+  if (!expires || !signature || !safeEqual(signature, sign(expires, secret))) return null;
+  return Number(expires) > now ? Number(expires) : null;
 }
 
 function readCookie(req, name) {
@@ -46,7 +60,7 @@ function readCookie(req, name) {
   return null;
 }
 
-async function readJson(req) {
+async function readJson(req, limit = MAX_BODY_BYTES) {
   if (!(req.headers["content-type"] ?? "").startsWith("application/json")) {
     throw Object.assign(new Error("Expected JSON"), { status: 415 });
   }
@@ -54,7 +68,7 @@ async function readJson(req) {
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > MAX_BODY_BYTES) throw Object.assign(new Error("Message too large"), { status: 413 });
+    if (size > limit) throw Object.assign(new Error("Message too large"), { status: 413 });
     chunks.push(chunk);
   }
   try {
@@ -69,7 +83,7 @@ function sendJson(res, status, body, headers = {}) {
   res.end(JSON.stringify(body));
 }
 
-export function createServer({ password, sessionSecret, assistant, store, log = console }) {
+export function createServer({ password, sessionSecret, assistant, store, falcon = null, log = console }) {
   const failedLogins = [];
   // Chat messages are answered one at a time so the history never gets mixed up.
   let queue = Promise.resolve();
@@ -91,6 +105,27 @@ export function createServer({ password, sessionSecret, assistant, store, log = 
         "Referrer-Policy": "no-referrer",
       });
       res.end(await fs.readFile(PAGE));
+      return;
+    }
+
+    if (falcon && req.method === "POST" && url.pathname === "/falcon/share") {
+      // Normally the app's service worker takes shared files; without it, just open the app.
+      res.writeHead(303, { Location: "/falcon/#safe" }).end();
+      return;
+    }
+
+    if (falcon && req.method === "GET" && (url.pathname === "/falcon" || url.pathname.startsWith("/falcon/"))) {
+      if (url.pathname === "/falcon") {
+        res.writeHead(301, { Location: "/falcon/" }).end();
+        return;
+      }
+      const authed = isValidSession(readCookie(req, "session"), sessionSecret);
+      await falcon.page(url, authed, res, {
+        "Content-Security-Policy": FALCON_CSP,
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff",
+      });
       return;
     }
 
@@ -122,8 +157,14 @@ export function createServer({ password, sessionSecret, assistant, store, log = 
       return;
     }
 
-    if (!isValidSession(readCookie(req, "session"), sessionSecret)) {
+    const expiry = sessionExpiry(readCookie(req, "session"), sessionSecret);
+    if (expiry === null) {
       sendJson(res, 401, { error: "Please log in." });
+      return;
+    }
+
+    if (falcon && url.pathname.startsWith("/api/falcon/")) {
+      await falconApi(req, res, url, expiry);
       return;
     }
 
@@ -176,12 +217,50 @@ export function createServer({ password, sessionSecret, assistant, store, log = 
     sendJson(res, 404, { error: "Not found." });
   }
 
+  async function falconApi(req, res, url, expiry) {
+    const route = `${req.method} ${url.pathname.slice("/api/falcon".length)}`;
+    if (route === "GET /info") {
+      sendJson(res, 200, await falcon.info());
+      return;
+    }
+    if (route === "GET /sync") {
+      const headers = {};
+      if (expiry - Date.now() < RENEW_DAYS * 24 * 60 * 60 * 1000) {
+        headers["Set-Cookie"] = sessionCookie(req, createSessionToken(sessionSecret), SESSION_DAYS * 24 * 60 * 60);
+      }
+      sendJson(res, 200, await falcon.sync(Number(url.searchParams.get("since") ?? 0)), headers);
+      return;
+    }
+    if (route === "POST /write") {
+      const { ops } = await readJson(req, FALCON_BODY_BYTES);
+      sendJson(res, 200, await falcon.write(ops));
+      return;
+    }
+    if (route === "POST /import") {
+      sendJson(res, 200, await falcon.importBundle(await readJson(req, FALCON_BUNDLE_BYTES)));
+      return;
+    }
+    if (route === "POST /sample") {
+      try {
+        sendJson(res, 200, await falcon.sample(await readJson(req, FALCON_BODY_BYTES)));
+      } catch (error) {
+        // Our own refusals (AI switched off, bad request) pass through; Claude API errors become a short code.
+        if (error.code === "not_granted" || error.status === 400 && !error.error) throw error;
+        const status = error.status === 429 ? 429 : 502;
+        log.error(error);
+        sendJson(res, status, { error: "Claude could not answer just now.", code: status === 429 ? "rate_limited" : "failed" });
+      }
+      return;
+    }
+    sendJson(res, 404, { error: "Not found." });
+  }
+
   return http.createServer(async (req, res) => {
     try {
       await route(req, res);
     } catch (error) {
       if (error.status) {
-        sendJson(res, error.status, { error: error.message });
+        sendJson(res, error.status, { error: error.message, ...(error.code ? { code: error.code } : {}) });
         return;
       }
       log.error(error);
@@ -194,11 +273,20 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const config = loadConfig();
   const store = createStore(config);
   const assistant = createAssistant(config, store);
+  const falcon = createFalcon({
+    store: createFalconStore(config),
+    client: config.falconAi ? new Anthropic() : null,
+    model: config.model,
+    aiEnabled: config.falconAi,
+    // Render's free plan wipes the disk on every restart, so file storage there would lose data.
+    durable: Boolean(config.upstash) || !process.env.RENDER,
+  });
   const server = createServer({
     password: config.password,
     sessionSecret: config.sessionSecret,
     assistant,
     store,
+    falcon,
   });
   // Claude can take a while on hard questions; don't let Node cut the request off.
   server.requestTimeout = 0;

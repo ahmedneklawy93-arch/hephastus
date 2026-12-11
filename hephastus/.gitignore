@@ -1,2 +1,5 @@
 node_modules/
 data/
+# Falcon bundles hold company data: never commit them (this repository is public).
+falcon-bundle*.json
+*.falcon.json

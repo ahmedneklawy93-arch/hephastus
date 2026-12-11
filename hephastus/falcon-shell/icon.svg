@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#22267a"/>
+  <g transform="translate(256 262)">
+    <!-- a falcon's wing over a rising bar chart: the company and its stats -->
+    <path d="M-150 40 C-60 -10 10 -110 150 -150 C95 -95 70 -40 70 10 C30 -10 -40 10 -150 40 Z" fill="#d9a21b"/>
+    <path d="M-150 40 C-70 30 -10 45 40 85 C-20 70 -90 70 -150 40 Z" fill="#e3262f"/>
+    <rect x="-120" y="95" width="44" height="40" rx="6" fill="#ffffff" opacity=".9"/>
+    <rect x="-60" y="70" width="44" height="65" rx="6" fill="#ffffff" opacity=".9"/>
+    <rect x="0" y="45" width="44" height="90" rx="6" fill="#ffffff" opacity=".9"/>
+    <rect x="60" y="20" width="44" height="115" rx="6" fill="#ffffff"/>
+  </g>
+</svg>

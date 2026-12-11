@@ -11,6 +11,7 @@ services:
     startCommand: npm start
     healthCheckPath: /health
     envVars:
+      # Optional: only the paid chat needs it. Falcon Enterprise at /falcon/ is free without it.
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: APP_PASSWORD

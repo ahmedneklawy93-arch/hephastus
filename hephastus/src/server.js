@@ -272,7 +272,9 @@ export function createServer({ password, sessionSecret, assistant, store, falcon
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const config = loadConfig();
   const store = createStore(config);
-  const assistant = createAssistant(config, store);
+  const assistant = config.chatEnabled
+    ? createAssistant(config, store)
+    : { reply: async () => "The chat is switched off: no Claude API key is set. Falcon Enterprise works at /falcon/." };
   const falcon = createFalcon({
     store: createFalconStore(config),
     client: config.falconAi ? new Anthropic() : null,
@@ -291,6 +293,6 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   // Claude can take a while on hard questions; don't let Node cut the request off.
   server.requestTimeout = 0;
   server.listen(config.port, () => {
-    console.log(`Hephastus listening on port ${config.port} with ${config.model}`);
+    console.log(`Hephastus listening on port ${config.port}${config.chatEnabled ? ` with ${config.model}` : " (chat off: no Claude API key)"}`);
   });
 }

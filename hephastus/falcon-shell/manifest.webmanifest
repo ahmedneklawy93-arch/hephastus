@@ -1,0 +1,26 @@
+{
+  "name": "Falcon Enterprise",
+  "short_name": "Falcon",
+  "description": "Falcon Power Systems: money, safe, projects and stats in one app.",
+  "id": "/falcon/",
+  "start_url": "/falcon/",
+  "scope": "/falcon/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#22267a",
+  "theme_color": "#22267a",
+  "lang": "en",
+  "dir": "auto",
+  "icons": [
+    { "src": "/falcon/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/falcon/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/falcon/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/falcon/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "share_target": {
+    "action": "/falcon/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "files": [{ "name": "file", "accept": ["application/pdf", ".pdf"] }] }
+  }
+}

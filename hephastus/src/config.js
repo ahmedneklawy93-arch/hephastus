@@ -1,6 +1,8 @@
 // All settings come from environment variables, so no secret is ever stored in the code.
 
-const REQUIRED = ["ANTHROPIC_API_KEY", "APP_PASSWORD", "SESSION_SECRET"];
+// The Claude API key is optional: without it the chat is switched off, but the
+// free Falcon Enterprise app at /falcon/ still works.
+const REQUIRED = ["APP_PASSWORD", "SESSION_SECRET"];
 
 export function loadConfig(env = process.env) {
   const missing = REQUIRED.filter((name) => !env[name]);
@@ -9,6 +11,7 @@ export function loadConfig(env = process.env) {
   }
   return {
     port: Number(env.PORT || 3000),
+    chatEnabled: Boolean(env.ANTHROPIC_API_KEY),
     model: env.MODEL || "claude-opus-5-5",
     effort: env.EFFORT || "medium",
     historyLimit: Number(env.HISTORY_LIMIT || 40),
@@ -19,6 +22,6 @@ export function loadConfig(env = process.env) {
       : null,
     dataDir: env.DATA_DIR || "./data",
     // The Falcon app's "Ask" and "read this sheet" use the paid Claude API, so they stay off unless switched on.
-    falconAi: env.FALCON_AI === "on",
+    falconAi: env.FALCON_AI === "on" && Boolean(env.ANTHROPIC_API_KEY),
   };
 }

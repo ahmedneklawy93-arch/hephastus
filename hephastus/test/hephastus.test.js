@@ -41,7 +41,13 @@ function fakeClaude(responses) {
 const quietLog = { warn() {}, error() {} };
 
 test("loadConfig lists every missing setting", () => {
-  assert.throws(() => loadConfig({}), /ANTHROPIC_API_KEY, APP_PASSWORD, SESSION_SECRET/);
+  assert.throws(() => loadConfig({}), /APP_PASSWORD, SESSION_SECRET/);
+});
+
+test("the Claude API key is optional, so the free Falcon app runs without it", () => {
+  const config = loadConfig({ APP_PASSWORD: "pw", SESSION_SECRET: "s", FALCON_AI: "on" });
+  assert.equal(config.chatEnabled, false);
+  assert.equal(config.falconAi, false);
 });
 
 test("buildRequest uses web search, fallbacks and caching on Opus 5.5", () => {

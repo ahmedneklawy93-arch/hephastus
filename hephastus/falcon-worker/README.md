@@ -10,25 +10,24 @@ with a D1 database. Cloudflare's free plan needs no bank card.
 
 ## Deploy
 
-Needs an API token with Account permissions Workers Scripts: Edit, D1: Edit,
-Account Settings: Read.
+The Worker is one script: `build-shell.mjs` packs `../falcon-shell` into it,
+and the D1 tables make themselves on first use. The first visit to
+`/falcon/` asks the owner to choose the password (or set `APP_PASSWORD` as a
+Cloudflare secret instead).
 
 ```sh
-export CLOUDFLARE_API_TOKEN=...   # never commit it
-npx wrangler d1 create falcon      # once; copy the id into a local wrangler.deploy.toml
-npx wrangler d1 execute falcon --remote --file schema.sql -c wrangler.deploy.toml
-npx wrangler secret put APP_PASSWORD -c wrangler.deploy.toml
-npx wrangler secret put SESSION_SECRET -c wrangler.deploy.toml
-npx wrangler deploy -c wrangler.deploy.toml
+npx wrangler deploy        # creates the D1 database "falcon" on the first deploy
 ```
 
+Or connect this repository in the Cloudflare dashboard (Workers, Import a
+repository, root directory `hephastus/falcon-worker`).
+
 Then open `https://falcon-enterprise.<your-subdomain>.workers.dev/falcon/`,
-log in, upload the Falcon bundle, and on the iPhone use Share, Add to Home Screen.
+choose the password, upload the Falcon bundle, and on the iPhone use Share,
+Add to Home Screen.
 
 ## Local test
 
 ```sh
-printf 'APP_PASSWORD=testpass\nSESSION_SECRET=dev\n' > .dev.vars
-npx wrangler d1 execute falcon --local --file schema.sql
 npx wrangler dev
 ```

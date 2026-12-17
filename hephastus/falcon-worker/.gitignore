@@ -1,3 +1,4 @@
 .dev.vars
 .wrangler/
 wrangler.deploy.toml
+src/shell-files.js

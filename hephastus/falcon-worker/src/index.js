@@ -2,13 +2,14 @@
 //
 // Same app and same /falcon/ addresses as the Node server in ../src/server.js:
 // the shell files (login, icon, service worker, the window.claude stand-in) come
-// from ../falcon-shell; the app's own pages and all its data live in a D1
+// from ../falcon-shell, packed into the script by build-shell.mjs; the app's own pages and all its data live in a D1
 // database, uploaded by the owner at /falcon/setup.html. Nothing private is in git.
 //
 // The free plan gives each request very little CPU time, so this worker never
 // parses big JSON: documents are stored and sent as JSON text, long lists go out
 // in pages, and the setup page uploads a bundle in small pieces.
 
+import SHELL from "./shell-files.js";
 import { TYPES, FALCON_CSP, injectShell, cleanPath, isDocPath, applyUpdate } from "../../src/falcon-shared.js";
 
 const SESSION_DAYS = 30;
@@ -93,6 +94,50 @@ function randomId() {
 }
 
 /* ---------- storage (D1) ---------- */
+
+// The tables make themselves on first use, so a deploy needs no extra step.
+const SCHEMA = [
+  "CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)",
+  "CREATE TABLE IF NOT EXISTS docs (epoch TEXT NOT NULL, path TEXT NOT NULL, data TEXT, rev INTEGER NOT NULL, PRIMARY KEY (epoch, path))",
+  "CREATE INDEX IF NOT EXISTS docs_rev ON docs (epoch, rev)",
+  "CREATE TABLE IF NOT EXISTS files (app TEXT NOT NULL, path TEXT NOT NULL, n INTEGER NOT NULL, body TEXT NOT NULL, PRIMARY KEY (app, path, n))",
+  "CREATE TABLE IF NOT EXISTS failed_logins (t INTEGER NOT NULL)",
+];
+let schemaReady = null;
+function ensureSchema(db) {
+  schemaReady ??= db.batch(SCHEMA.map((q) => db.prepare(q))).catch((e) => { schemaReady = null; throw e; });
+  return schemaReady;
+}
+
+// Password and session key: from Cloudflare secrets if set, otherwise kept in
+// the database (the owner chooses the password on first visit; the key is random).
+async function sessionSecret(env) {
+  if (env.SESSION_SECRET) return env.SESSION_SECRET;
+  let secret = await getMeta(env.DB, "secret");
+  if (!secret) {
+    await env.DB.prepare("INSERT OR IGNORE INTO meta (k, v) VALUES ('secret', ?)").bind(randomId() + randomId() + randomId()).run();
+    secret = await getMeta(env.DB, "secret");
+  }
+  return secret;
+}
+
+async function hashPassword(password, salt) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode(salt), iterations: 50000 }, key, 256);
+  return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function passwordIsSet(env) {
+  return Boolean(env.APP_PASSWORD) || Boolean(await getMeta(env.DB, "password"));
+}
+
+async function checkPassword(env, password) {
+  if (env.APP_PASSWORD) return safeEqual(password, env.APP_PASSWORD);
+  const raw = await getMeta(env.DB, "password");
+  if (!raw) return false;
+  const { salt, hash } = JSON.parse(raw);
+  return safeEqual(await hashPassword(password, salt), hash);
+}
 
 async function getMeta(db, k) {
   const row = await db.prepare("SELECT v FROM meta WHERE k = ?").bind(k).first();
@@ -268,12 +313,11 @@ async function importCommit(db, { id, version, app, data }) {
 /* ---------- requests ---------- */
 
 async function shellAsset(env, request, rel, extra = {}) {
-  const res = await env.ASSETS.fetch(new Request(new URL(`/${rel}`, request.url)));
-  if (!res.ok) return new Response("Not found.", { status: 404 });
-  const headers = new Headers(res.headers);
-  headers.set("Cache-Control", "no-cache");
-  for (const [k, v] of Object.entries({ ...SECURITY, ...extra })) headers.set(k, v);
-  return new Response(res.body, { status: 200, headers });
+  const file = SHELL[rel];
+  if (!file) return new Response("Not found.", { status: 404 });
+  const body = file.text ?? Uint8Array.from(atob(file.b64), (c) => c.charCodeAt(0));
+  const ext = rel.match(/\.[^.]+$/)?.[0] ?? "";
+  return new Response(body, { headers: { "Content-Type": TYPES[ext] ?? "application/octet-stream", "Cache-Control": "no-cache", ...SECURITY, ...extra } });
 }
 
 function redirect(location, status = 302) {
@@ -305,11 +349,23 @@ async function login(request, env) {
   const { c } = await db.prepare("SELECT COUNT(*) AS c FROM failed_logins").first();
   if (c >= MAX_FAILED_LOGINS) return json({ error: "Too many wrong passwords. Try again in 15 minutes." }, 429);
   const body = await request.json().catch(() => ({}));
-  if (typeof body.password !== "string" || !(await safeEqual(body.password, env.APP_PASSWORD))) {
+  if (typeof body.password !== "string" || !(await checkPassword(env, body.password))) {
     await db.prepare("INSERT INTO failed_logins (t) VALUES (?)").bind(now).run();
     return json({ error: "Wrong password." }, 401);
   }
-  return json({ ok: true }, 200, { "Set-Cookie": sessionCookie(await createSessionToken(env.SESSION_SECRET, now), SESSION_DAYS * 86400) });
+  return json({ ok: true }, 200, { "Set-Cookie": sessionCookie(await createSessionToken(await sessionSecret(env), now), SESSION_DAYS * 86400) });
+}
+
+// First visit only: the owner chooses the password. Once one is set this refuses.
+async function choosePassword(request, env) {
+  const { password } = await request.json().catch(() => ({}));
+  if (env.APP_PASSWORD) return json({ error: "A password is already set. Log in with it." }, 409);
+  if (typeof password !== "string" || password.length < 8) return json({ error: "Use at least 8 characters." }, 400);
+  const salt = randomId();
+  const { meta } = await env.DB.prepare("INSERT OR IGNORE INTO meta (k, v) VALUES ('password', ?)")
+    .bind(JSON.stringify({ salt, hash: await hashPassword(password, salt) })).run();
+  if (!meta.changes) return json({ error: "A password is already set. Log in with it." }, 409);
+  return json({ ok: true }, 200, { "Set-Cookie": sessionCookie(await createSessionToken(await sessionSecret(env)), SESSION_DAYS * 86400) });
 }
 
 async function falconApi(request, env, url, expiry) {
@@ -329,7 +385,7 @@ async function falconApi(request, env, url, expiry) {
     case "GET /sync": {
       const headers = {};
       if (expiry - Date.now() < RENEW_DAYS * 86400000) {
-        headers["Set-Cookie"] = sessionCookie(await createSessionToken(env.SESSION_SECRET), SESSION_DAYS * 86400);
+        headers["Set-Cookie"] = sessionCookie(await createSessionToken(await sessionSecret(env)), SESSION_DAYS * 86400);
       }
       const since = Number(url.searchParams.get("since") ?? 0);
       return json(await changesSince(db, Number.isFinite(since) && since > 0 ? since : 0, url.searchParams.get("page")), 200, headers);
@@ -367,13 +423,17 @@ async function route(request, env) {
   if (url.pathname === "/" || url.pathname === "/falcon") return redirect("/falcon/", 301);
   if (url.pathname === "/health") return new Response("ok");
   if (request.method === "POST" && url.pathname === "/falcon/share") return redirect("/falcon/#safe", 303);
+  await ensureSchema(env.DB);
+  const secret = await sessionSecret(env);
   if (request.method === "GET" && url.pathname.startsWith("/falcon/")) {
-    const authed = (await sessionExpiry(readCookie(request, "session"), env.SESSION_SECRET)) !== null;
+    const authed = (await sessionExpiry(readCookie(request, "session"), secret)) !== null;
     return page(request, env, url, authed);
   }
+  if (request.method === "GET" && url.pathname === "/api/first-run") return json({ choosePassword: !(await passwordIsSet(env)) });
+  if (request.method === "POST" && url.pathname === "/api/first-run") return choosePassword(request, env);
   if (request.method === "POST" && url.pathname === "/api/login") return login(request, env);
   if (!url.pathname.startsWith("/api/")) return new Response("Not found.", { status: 404 });
-  const expiry = await sessionExpiry(readCookie(request, "session"), env.SESSION_SECRET);
+  const expiry = await sessionExpiry(readCookie(request, "session"), secret);
   if (expiry === null) return json({ error: "Please log in." }, 401);
   if (request.method === "POST" && url.pathname === "/api/logout") return json({ ok: true }, 200, { "Set-Cookie": sessionCookie("", 0) });
   if (url.pathname.startsWith("/api/falcon/")) return falconApi(request, env, url, expiry);
@@ -382,7 +442,6 @@ async function route(request, env) {
 
 export default {
   async fetch(request, env) {
-    if (!env.APP_PASSWORD || !env.SESSION_SECRET) return new Response("Falcon is not set up yet: APP_PASSWORD and SESSION_SECRET are missing.", { status: 500 });
     try {
       return await route(request, env);
     } catch (error) {

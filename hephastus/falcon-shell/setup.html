@@ -41,15 +41,39 @@
 <script>
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let info = null;
+  async function post(url, body, raw) {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": raw ? "text/plain; charset=utf-8" : "application/json" }, body: raw ? body : JSON.stringify(body) });
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(b.error || String(r.status));
+    return b;
+  }
+  // Some servers take a bundle in small pieces: the app's files one by one, the data 100 records at a time.
+  async function uploadInParts(bundle, msg) {
+    const { id } = await post("/api/falcon/import/begin", {});
+    const files = bundle.app && bundle.app.files ? Object.entries(bundle.app.files) : [];
+    for (const [i, [path, body]] of files.entries()) {
+      msg.textContent = `Uploading app file ${i + 1} of ${files.length}…`;
+      await post(`/api/falcon/import/file?id=${encodeURIComponent(id)}&path=${encodeURIComponent(path)}`, body, true);
+    }
+    const docs = Array.isArray(bundle.docs) ? bundle.docs : [];
+    for (let i = 0; i < docs.length; i += 100) {
+      msg.textContent = `Uploading data ${Math.min(i + 100, docs.length)} of ${docs.length}…`;
+      await post("/api/falcon/import/docs", { id, docs: docs.slice(i, i + 100) });
+    }
+    msg.textContent = "Finishing…";
+    return post("/api/falcon/import/commit", { id, version: bundle.app ? String(bundle.app.version || "") : "", app: files.length > 0, data: Array.isArray(bundle.docs) });
+  }
   async function loadState() {
     const r = await fetch("/api/falcon/info");
     if (r.status === 401) { location.href = "/falcon/login.html?next=/falcon/setup.html"; return; }
     const i = await r.json();
+    info = i;
     const box = $("state");
     box.className = i.durable ? "" : "bad";
     box.innerHTML = `<h2>This server</h2><dl>
       <dt>App</dt><dd>${i.app ? esc(i.app.version || "uploaded") + " · " + esc(i.app.files) + " files · " + esc(new Date(i.app.uploaded).toLocaleString()) : "not uploaded yet"}</dd>
-      <dt>Storage</dt><dd>${i.store === "upstash" ? "Upstash (kept safely)" : "files on this computer"}</dd>
+      <dt>Storage</dt><dd>${i.store === "upstash" ? "Upstash (kept safely)" : i.store === "d1" ? "Cloudflare (kept safely)" : "files on this computer"}</dd>
       <dt>Ask Claude</dt><dd>${i.ai ? "on (paid per question)" : "off (free); safe sheets are read by the free reader"}</dd></dl>
       ${i.durable ? "" : "<p><b>Warning:</b> this server forgets files when it restarts. Add the free Upstash settings before uploading data.</p>"}`;
   }
@@ -65,9 +89,9 @@
     if (!what) { msg.textContent = "That bundle is empty."; return; }
     if (!confirm(`Upload ${what}?`)) return;
     msg.textContent = "Uploading…";
-    const r = await fetch("/api/falcon/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(bundle) });
-    const b = await r.json().catch(() => ({}));
-    if (!r.ok) { msg.textContent = "Upload failed: " + (b.error || r.status); return; }
+    let b;
+    try { b = info && info.parts ? await uploadInParts(bundle, msg) : await post("/api/falcon/import", bundle); }
+    catch (err) { msg.textContent = "Upload failed: " + err.message; return; }
     msg.textContent = "Done. " + (b.app ? `App ${b.app.version || ""} loaded. ` : "") + (b.data ? `${b.data.count} data records loaded; every phone reloads them on its next sync.` : "");
     loadState();
   });

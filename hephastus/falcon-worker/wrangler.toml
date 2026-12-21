@@ -1,0 +1,15 @@
+# Falcon Enterprise as its own phone app on Cloudflare's free plan.
+# Deploy: connect this repository in the Cloudflare dashboard (see README.md). The app's pages and data are uploaded
+# by the owner at /falcon/setup.html and never go into git.
+name = "falcon-enterprise"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[build]
+command = "node build-shell.mjs"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "falcon"
+# No database_id: the first deploy creates the database by itself.

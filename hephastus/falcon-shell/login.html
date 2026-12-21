@@ -38,12 +38,25 @@
 <script>
   const next = new URLSearchParams(location.search).get("next");
   const target = next && next.startsWith("/falcon/") ? next : "/falcon/";
+  // A brand-new server (Cloudflare) asks the owner to choose the password on the first visit.
+  let firstRun = false;
+  fetch("/api/first-run").then((r) => (r.ok ? r.json() : {})).then((b) => {
+    if (!b.choosePassword) return;
+    firstRun = true;
+    document.querySelector("main p").textContent = "First visit: choose your password (at least 8 characters). Only you will use it.";
+    const pw = document.getElementById("pw");
+    pw.placeholder = "Choose a password"; pw.autocomplete = "new-password"; pw.minLength = 8;
+    const again = pw.cloneNode(); again.id = "pw2"; again.placeholder = "Type it again"; again.value = "";
+    pw.after(again);
+    document.getElementById("go").textContent = "Save password";
+  }).catch(() => {});
   document.getElementById("f").addEventListener("submit", async (e) => {
     e.preventDefault();
     const go = document.getElementById("go"), err = document.getElementById("err");
+    if (firstRun && document.getElementById("pw").value !== document.getElementById("pw2").value) { err.textContent = "The two passwords are different."; return; }
     go.disabled = true; err.textContent = "";
     try {
-      const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: document.getElementById("pw").value }) });
+      const r = await fetch(firstRun ? "/api/first-run" : "/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: document.getElementById("pw").value }) });
       const b = await r.json().catch(() => ({}));
       if (r.ok) { location.replace(target); return; }
       err.textContent = b.error || "Could not log in.";

@@ -1,6 +1,9 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { isDocPath, applyUpdate } from "./falcon-shared.js";
+
+export { isDocPath, applyUpdate };
 
 // Storage for the Falcon Enterprise app when it runs as its own web app (PWA)
 // instead of inside Claude.
@@ -16,26 +19,8 @@ import path from "node:path";
 // everything and starts a new "epoch", which tells every device to reload
 // from scratch.
 
-const PATH_RE = /^[^/\s][^/]*(\/[^/\s][^/]*)*$/;
 
-export function isDocPath(p) {
-  return typeof p === "string" && p.length <= 400 && PATH_RE.test(p) && p.split("/").length % 2 === 0;
-}
 
-// Firestore-style update: top-level keys replace fields; "a.b" sets a nested field.
-export function applyUpdate(current, patch) {
-  const out = structuredClone(current ?? {});
-  for (const [key, value] of Object.entries(patch ?? {})) {
-    const parts = key.split(".");
-    let node = out;
-    for (const part of parts.slice(0, -1)) {
-      if (node[part] === null || typeof node[part] !== "object" || Array.isArray(node[part])) node[part] = {};
-      node = node[part];
-    }
-    node[parts.at(-1)] = value;
-  }
-  return out;
-}
 
 function newEpoch() {
   return crypto.randomBytes(6).toString("hex");

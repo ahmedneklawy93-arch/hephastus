@@ -241,16 +241,28 @@
     location.href = "/falcon/login.html?next=" + encodeURIComponent(location.pathname + location.hash);
   }
 
+  // A server may send a long list in pages ("next" names the following page).
+  async function fetchAll(since) {
+    const first = await fetchJson(`${API}/sync?since=${since}`);
+    let page = first;
+    while (page.next) {
+      page = await fetchJson(`${API}/sync?since=${since}&page=${encodeURIComponent(page.next)}`);
+      if (page.epoch !== first.epoch) return fetchAll(since);
+      first.docs.push(...page.docs);
+    }
+    return first;
+  }
+
   let syncing = null;
   async function sync() {
     if (syncing) return syncing;
     syncing = (async () => {
       try {
         await sendOutbox();
-        const r = await fetchJson(`${API}/sync?since=${epoch ? rev : 0}`);
+        const r = await fetchAll(epoch ? rev : 0);
         if (epoch && r.epoch !== epoch) {
           // The data was replaced by an import: reload everything.
-          const all = await fetchJson(`${API}/sync?since=0`);
+          const all = await fetchAll(0);
           const before = [...docs.keys()];
           docs.clear();
           outbox = [];

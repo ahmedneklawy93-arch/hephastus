@@ -26,6 +26,20 @@ const PUBLIC_SHELL = new Set([
   "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png",
 ]);
 const PRIVATE_SHELL = new Set(["shell.js", "safe-sheet.js", "setup.html"]);
+const ICON_ALIAS = {
+  "icons/icon-32.png": "icon-192.png",
+  "icons/icon-180.png": "apple-touch-icon.png",
+  "icons/icon-192.png": "icon-192.png",
+  "icons/icon-512.png": "icon-512.png",
+  "icons/falcon.ico": "icon-192.png",
+};
+
+// With READ_ONLY set, this copy only shows data: Falcon Enterprise in Claude is
+// where entries are made, and a fresh copy is uploaded from it when wanted.
+function readOnlyBanner(app) {
+  const when = app.version ? String(app.version).replace(/[<>&"]/g, "") : "";
+  return `<div id="falcon-readonly" style="position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;background:#22267a;color:#fff;font:600 12px system-ui,sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap">View only${when ? " · " + when : ""}</div>`;
+}
 
 const SECURITY = {
   "Content-Security-Policy": FALCON_CSP,
@@ -345,9 +359,15 @@ async function page(request, env, url, authed) {
   const app = await loadApp(env.DB);
   if (!app) return rel === "index.html" ? redirect("/falcon/setup.html") : new Response("Not found.", { status: 404 });
   const clean = cleanPath(rel);
+  // The page's own icons are images, which a bundle doesn't carry: serve the app's logo icons instead.
+  if (clean && ICON_ALIAS[clean]) return shellAsset(env, request, ICON_ALIAS[clean]);
   const file = clean && (await appFile(env.DB, app, clean));
   if (!file) return new Response("Not found.", { status: 404 });
-  const body = file.type.startsWith("text/html") ? injectShell(file.body) : file.body;
+  let body = file.type.startsWith("text/html") ? injectShell(file.body) : file.body;
+  if (env.READ_ONLY && file.type.startsWith("text/html")) {
+    const end = body.lastIndexOf("</body>");
+    body = end < 0 ? body + readOnlyBanner(app) : body.slice(0, end) + readOnlyBanner(app) + body.slice(end);
+  }
   return new Response(body, { headers: { "Content-Type": file.type, "Cache-Control": "no-cache", ...SECURITY } });
 }
 
@@ -388,6 +408,7 @@ async function falconApi(request, env, url, expiry) {
         durable: true,
         parts: true,
         ai: false,
+        readOnly: Boolean(env.READ_ONLY),
         app: app ? { version: app.version, uploaded: app.uploaded, files: Object.keys(app.files).length } : null,
       });
     }
@@ -400,6 +421,7 @@ async function falconApi(request, env, url, expiry) {
       return json(await changesSince(db, Number.isFinite(since) && since > 0 ? since : 0, url.searchParams.get("page")), 200, headers);
     }
     case "POST /write": {
+      if (env.READ_ONLY) throw new HttpError(403, "This is a view-only copy. Make changes in Falcon Enterprise in Claude.", "read_only");
       const { ops } = await request.json();
       return json(await writeOps(db, ops));
     }

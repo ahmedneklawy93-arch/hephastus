@@ -312,10 +312,19 @@ async function importCommit(db, { id, version, app, data }) {
 
 /* ---------- requests ---------- */
 
+// Shell files are packed into the script, or, when SHELL_BASE is set (a pinned
+// raw.githubusercontent.com folder of this public repository), read from there.
 async function shellAsset(env, request, rel, extra = {}) {
-  const file = SHELL[rel];
-  if (!file) return new Response("Not found.", { status: 404 });
-  const body = file.text ?? Uint8Array.from(atob(file.b64), (c) => c.charCodeAt(0));
+  let body;
+  if (env.SHELL_BASE && !SHELL[rel]) {
+    const res = await fetch(`${env.SHELL_BASE}/${rel}`, { cf: { cacheTtl: 86400, cacheEverything: true } });
+    if (!res.ok) return new Response("Not found.", { status: 404 });
+    body = await res.arrayBuffer();
+  } else {
+    const file = SHELL[rel];
+    if (!file) return new Response("Not found.", { status: 404 });
+    body = file.text ?? Uint8Array.from(atob(file.b64), (c) => c.charCodeAt(0));
+  }
   const ext = rel.match(/\.[^.]+$/)?.[0] ?? "";
   return new Response(body, { headers: { "Content-Type": TYPES[ext] ?? "application/octet-stream", "Cache-Control": "no-cache", ...SECURITY, ...extra } });
 }

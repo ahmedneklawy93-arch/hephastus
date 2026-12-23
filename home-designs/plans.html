@@ -110,12 +110,27 @@ tbody tr{cursor:default}
 .gantt .track i.crit{background:var(--s2)}
 .gantt .months{display:grid;grid-template-columns:repeat(12,1fr);font-family:var(--mono);font-size:10.5px;color:var(--muted)}
 
+/* interior */
+#sheet-plan .body{overflow-x:auto}@media (max-width:700px){#plan{min-width:760px}}
+.int-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px}
+@media (max-width:980px){.int-grid{grid-template-columns:minmax(0,1fr)}}
+.int-t{width:100%;font-size:13px}.int-t td{padding:5px 8px}.int-t td:first-child{color:var(--ink2)}
+.src td:first-child{width:1%;white-space:nowrap}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.swatches div{display:grid;gap:3px;font-size:11.5px;color:var(--ink2)}.swatches i{display:block;height:34px;border-radius:4px;border:1px solid var(--line)}
+.int-rooms{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.int-rooms button{border:1px solid var(--line);background:var(--sheet);border-radius:99px;padding:4px 11px;font-size:12.5px;cursor:pointer}
+.int-rooms button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.int-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.int-head b{font-family:var(--display);font-size:19px;font-weight:600}
+.int-shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.int-shots figure{margin:0}.int-shots img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px;aspect-ratio:3/2;object-fit:cover;background:var(--hair)}
+.int-shots figcaption{font-size:12px;color:var(--ink2);margin-top:3px}
 /* cost */
 .cost td input{width:7.5em;min-width:80px;text-align:right;font-family:var(--mono);border:1px solid var(--line);background:var(--paper);border-radius:3px;padding:3px 6px}
 .cost .tot{font-size:18px}
 .tip{position:fixed;z-index:10;pointer-events:none;background:var(--ink);color:var(--paper);font-size:12px;padding:5px 8px;border-radius:4px;max-width:240px;font-family:var(--mono)}
 .room{cursor:pointer}
-@media (max-width:600px){.gantt{grid-template-columns:minmax(100px,130px) minmax(0,1fr);font-size:12px}.gantt .months span:not(:nth-child(3n+1)){visibility:hidden}#room-table th:nth-child(5),#room-table td:nth-child(5){display:none}.cost td input{width:5.6em;min-width:0}#cost-table th:nth-child(2),#cost-table td:nth-child(2){display:none}}
+@media (max-width:600px){#room-table th:nth-child(5),#room-table td:nth-child(5){display:none}.cost td input{width:5.6em;min-width:0}#cost-table th:nth-child(2),#cost-table td:nth-child(2){display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -128,7 +143,7 @@ tbody tr{cursor:default}
       <div class="actions"><a class="btn" href="https://claude.ai/artifact/DAWwNEqH81ijiH1fp7B5bE" target="_blank" rel="noopener">Open 3D model &amp; photoreal views</a></div></div>
     <div><div class="k">Plot</div><div class="v num">34 × 33 m</div><div class="muted num">1,122 m²</div></div>
     <div><div class="k">Storeys</div><div class="v">1 · ground</div><div class="muted">single level</div></div>
-    <div><div class="k">Sheets</div><div class="v num">A-101 → A-201</div><div class="muted">site, plan, elevation</div></div>
+    <div><div class="k">Sheets</div><div class="v num">A-101 → A-201</div><div class="muted">site, furnished plan, elevation, interior</div></div>
     <div><div class="k">Status</div><div class="v">Concept</div><div class="muted">not for construction</div></div>
   </section>
 
@@ -156,16 +171,16 @@ tbody tr{cursor:default}
 
   <div class="row">
     <article class="sheet" id="sheet-plan">
-      <header><h2>Ground floor plan</h2><span class="no">A-102 · 1:100</span></header>
+      <header><h2>Furnished floor plan</h2><span class="no">A-102 · 1:50 · true-size furniture</span></header>
       <div class="body">
-        <svg class="draw" id="plan" viewBox="-.7 1.1 35 21.2" role="img" aria-label="Ground floor plan of the house, the glazed link and the existing building"></svg>
-        <p class="note">Tap a room to find it in the schedule. Room sizes are to wall centre lines. The red dashed square is the existing water tank, which clashes with rooms 07 and 09.</p>
+        <svg class="draw" id="plan" viewBox="9.4 .7 24.6 15.7" role="img" aria-label="Furnished ground floor plan of the new house"></svg>
+        <p class="note">Room sizes are clear, inside the walls: outer walls 25 cm, partitions 12 cm. Furniture is drawn at catalogue size; hover a piece for its size, tap a room for its checks. On a phone, swipe sideways to see the whole plan. The red dashed square is the existing water tank, which clashes with rooms 07 and 09.</p>
       </div>
     </article>
     <article class="sheet" id="rooms">
       <header><h2>Room schedule</h2><span class="no">new house</span></header>
       <div class="body tablewrap">
-        <table id="room-table"><thead><tr><th>No.</th><th>Room</th><th class="n">Size m</th><th class="n">Area m²</th><th>Floor</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+        <table id="room-table"><thead><tr><th>No.</th><th>Room</th><th class="n">Clear size m</th><th class="n">Net m²</th><th>Floor</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
       </div>
     </article>
   </div>
@@ -175,17 +190,53 @@ tbody tr{cursor:default}
     <div class="body"><svg class="draw" id="elev" viewBox="-1.5 -6.3 43 8.2" role="img" aria-label="South elevation of the existing building, glazed link, house and arcade"></svg></div>
   </article>
 
+  <article class="sheet" id="interior">
+    <header><h2>Interior design · Andalusian patio villa</h2><span class="no">example · sized to the rooms above</span></header>
+    <div class="body int-grid">
+      <div>
+        <h3>The look</h3>
+        <p class="note" style="margin:6px 0 10px">Cool, shaded rooms around the garden arcade: white lime-plaster walls, handmade terracotta floors, zellige in wet rooms and the kitchen, painted timber, carved doors, pierced brass lanterns and woven textiles in red and indigo. The rooms are modest, so furniture is kept to standard sizes and nothing is oversized.</p>
+        <div class="swatches" id="int-sw"></div>
+        <h3 style="margin-top:14px">Finishes</h3>
+        <table class="int-t"><tbody>
+          <tr><td>Floors, hall · living · corridor</td><td>Handmade terracotta, 30 × 30 cm</td></tr>
+          <tr><td>Kitchen floor</td><td>Encaustic cement tile, 20 × 20 cm</td></tr>
+          <tr><td>Bathroom, WC, splashback</td><td>Zellige, 10 × 10 cm: to 1.2 m, full height in the shower</td></tr>
+          <tr><td>Bedrooms</td><td>Timber boards</td></tr>
+          <tr><td>Walls</td><td>Lime plaster, whitewashed</td></tr>
+          <tr><td>Doors</td><td>Timber, 80 cm (90 cm into the living room) × 210 cm</td></tr>
+          <tr><td>Kitchen</td><td>Painted cupboards 60 cm deep, worktop at 90 cm, wall cupboards 35 cm deep from 1.45 m</td></tr></tbody></table>
+        <h3 style="margin-top:14px">Views from the 3D model</h3>
+        <div class="int-shots" id="int-shots"></div>
+      </div>
+      <div>
+        <h3>Room by room</h3>
+        <div class="int-rooms" id="int-rooms" role="group" aria-label="Choose a room"></div>
+        <div id="int-room"></div>
+      </div>
+    </div>
+  </article>
+
   <div class="row">
-    <article class="sheet" id="programme">
-      <header><h2>Build programme</h2><span class="no">indicative · 12 months</span></header>
-      <div class="body"><div class="gantt" id="gantt"></div>
-        <p class="note" style="margin-top:10px">Orange bars are on the critical path. Durations are typical for a single-storey masonry house with a pool; your contractor's programme replaces this.</p></div>
+    <article class="sheet" id="sources">
+      <header><h2>Where the numbers come from</h2><span class="no">read this first</span></header>
+      <div class="body">
+        <table class="int-t src"><tbody>
+          <tr><td><span class="pill good">From you</span></td><td>Plot 34 × 33 m (you said about 1,100 m²; 34 × 33 is 1,122 m²). Existing building 10 × 8 m with a pyramid roof. Gate in the south wall at the south-west corner; the drive ends at the existing door.</td></tr>
+          <tr><td><span class="pill warn">From photos</span></td><td>Positions of the water tank, palms, hedges, boundary wall and the neighbour's villa. Estimated, not surveyed.</td></tr>
+          <tr><td><span class="pill warn">Design choice</span></td><td>The house outline (17.96 × 6.00 m with a 3.78 × 6.00 m kitchen wing), the 3.5 m eaves, the pool (10.34 × 4.00 m), the arcade and the room layout. Change any of them.</td></tr>
+          <tr><td><span class="pill good">Standard size</span></td><td>Walls: 25 cm outer (one red brick, 25 × 12 × 6 cm), 12 cm partitions. Doors 80–90 × 210 cm. Furniture: common catalogue sizes (beds 120 / 160 × 200 cm, a 6-seat table 180 × 90 cm, a 3-seat sofa 220 × 95 cm). Check the pieces you actually buy.</td></tr>
+          <tr><td><span class="pill good">Planning rule</span></td><td>Clearances follow common planning guidance: Neufert <i>Architects' Data</i> for walkways, bedsides and bathrooms; NKBA kitchen guidelines for the aisle and work triangle.</td></tr>
+          <tr><td><span class="pill crit">Not included</span></td><td>No costs and no build programme. The example rates and month-by-month programme from the earlier version were removed: they were not based on your project. Enter real quotes in the table.</td></tr>
+          <tr><td><span class="pill crit">Still to check</span></td><td>A land survey (boundaries, levels, the tank), the local setback and height rules, and the structure, by a licensed engineer.</td></tr>
+        </tbody></table>
+      </div>
     </article>
     <article class="sheet cost" id="cost">
-      <header><h2>Cost estimate</h2><span class="no">EGP · edit the rates</span></header>
+      <header><h2>Quantities for quotes</h2><span class="no">type your contractor's rates</span></header>
       <div class="body tablewrap">
-        <table id="cost-table"><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
-        <p class="note" style="margin-top:8px">The rates are example figures. Replace them with your contractor's quotes; your changes are kept in this browser.</p>
+        <table id="cost-table"><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Your rate</th><th class="n">Amount</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+        <p class="note" style="margin-top:8px">Quantities are measured from the drawings. No prices are assumed; what you type is kept in this browser only.</p>
       </div>
     </article>
   </div>
@@ -205,19 +256,62 @@ const POOL={x0:19.22,y0:14.5,x1:30.56,y1:19.5,inset:.5};
 const DRIVE=[[.6,11],[11,11],[11,18],[6.6,18],[6.6,33],[.6,33]];
 const PALMS=[[11.4,29.2],[17.4,29.6],[23.6,29.1],[29.7,29.6]];
 const TANK={x0:30.4,y0:3,x1:32.8,y1:5.4};
-const ROOMS=[
- {no:'01',name:'Entrance hall',r:[14.02,3,17.8,7],floor:'Terracotta tile'},
- {no:'02',name:'Guest WC',r:[14.02,7,15.8,9],floor:'Zellige tile'},
- {no:'03',name:'Passage',r:[15.8,7,17.8,9],floor:'Terracotta tile'},
- {no:'04',name:'Kitchen',r:[14.02,9,17.8,15],floor:'Encaustic tile'},
- {no:'05',name:'Living & dining',r:[17.8,3,25,9],floor:'Terracotta tile'},
- {no:'06',name:'Lobby',r:[25,3,29.3,4.4],floor:'Terracotta tile'},
- {no:'07',name:'Bathroom',r:[29.3,3,31.98,5.4],floor:'Zellige tile'},
- {no:'08',name:'Bedroom 2',r:[25,4.4,28.4,9],floor:'Timber'},
- {no:'09',name:'Main bedroom',poly:[[28.4,4.4],[29.3,4.4],[29.3,5.4],[31.98,5.4],[31.98,9],[28.4,9]],floor:'Timber'}
-];
+/*INTERIOR-DATA*/
+/* Style E interior, plan metres (x east, y south), same frame as the site plan.
+   Outer walls 0.25 m (one red brick, 25 x 12 x 6 cm), partitions 0.12 m (half brick).
+   Rooms are clear internal sizes. Furniture uses common catalogue sizes. */
+const INT={
+ walls:{ // id:[x0,y0,x1,y1,height]
+  N:[14.02,3,31.98,3.25,3.5],S:[17.8,8.75,31.98,9,3.5],E:[31.73,3.25,31.98,8.75,3.5],
+  Wn:[14.02,3.25,14.27,9,3.5],Ws:[14.02,9,14.27,14.75,3.3],WgE:[17.55,8.75,17.8,15,3.3],WgS:[14.02,14.75,17.55,15,3.3],
+  HL:[17.55,3.25,17.8,8.75,3.0],HW:[14.27,6.94,15.86,7.06,3.0],WP:[15.74,7.06,15.86,8.94,3.0],WK:[14.27,8.94,15.86,9.06,3.0],
+  LE:[25.4,3.25,25.52,8.75,3.0],CB:[25.52,5.0,31.73,5.12,3.0],BB:[28.2,5.12,28.32,8.75,3.0],CBa:[29.32,3.25,29.44,5.0,3.0]},
+ ext:['N','S','E','Wn','Ws','WgE','WgS'],
+ // [wall, from, to, sill, head, type, hinge end 'a'|'b', swing side +1/-1 (towards +y or +x)]
+ openings:[
+  ['Wn',4.5,6.5,0,2.4,'glazed'],['Ws',11.7,12.9,1.05,2.25,'win'],
+  ['N',19.0,20.4,.9,2.3,'win'],['N',26.0,26.8,1.5,2.3,'win'],['N',29.7,30.5,1.6,2.3,'win'],['E',6.4,7.6,1.5,2.3,'win'],
+  ['S',18.38,19.58,0,2.3,'french','',1],['S',20.84,21.84,.9,2.3,'win'],['S',23.21,24.21,.9,2.3,'win'],['S',25.57,26.57,.9,2.3,'win'],['S',30.3,31.3,.9,2.3,'win'],
+  ['WgE',9.35,10.25,0,2.2,'door','a',-1],['WgS',15.34,16.48,0,2.3,'french','',1],
+  ['HL',4.2,5.6,0,2.4,'arch'],['HL',7.3,8.6,0,2.2,'open'],
+  ['WP',7.55,8.35,0,2.1,'door','a',-1],['LE',3.45,4.35,0,2.1,'door','a',1],
+  ['CB',25.6,26.4,0,2.1,'door','a',1],['CB',28.35,29.15,0,2.1,'door','a',1],['CBa',4.15,4.85,0,2.1,'door','b',1]],
+ rooms:[ // clear internal rectangles
+  {no:'01',name:'Entrance hall',r:[14.27,3.25,17.55,6.94],floor:'terracotta'},
+  {no:'02',name:'Guest WC',r:[14.27,7.06,15.74,8.94],floor:'zellige'},
+  {no:'03',name:'Passage',r:[15.86,7.06,17.55,8.94],floor:'terracotta'},
+  {no:'04',name:'Kitchen',r:[14.27,9.06,17.55,14.75],floor:'encaustic'},
+  {no:'05',name:'Living & dining',r:[17.8,3.25,25.4,8.75],floor:'terracotta'},
+  {no:'06',name:'Corridor',r:[25.52,3.25,29.32,5.0],floor:'terracotta'},
+  {no:'07',name:'Bathroom',r:[29.44,3.25,31.73,5.0],floor:'zellige'},
+  {no:'08',name:'Bedroom 2',r:[25.52,5.12,28.2,8.75],floor:'timber'},
+  {no:'09',name:'Main bedroom',r:[28.32,5.12,31.73,8.75],floor:'timber'}],
+ // [room, item, x0, y0, sizeX, sizeY, height, kind, raised-from]
+ furniture:[
+  ['01','Coat cupboard',14.27,3.25,1.2,.6,2.2,'wood'],['01','Bench',16.2,3.25,1.2,.4,.45,'wood'],['01','Rug 160 × 230',15.1,4.4,1.6,2.3,.01,'rug'],
+  ['02','WC',14.49,7.06,.36,.65,.4,'white'],['02','Basin',14.45,8.59,.45,.35,.85,'white'],
+  ['04','Base units with sink & hob',14.27,9.06,.6,4.6,.9,'counter'],['04','Wall cupboards',14.27,9.06,.35,2.5,.7,'cab',1.45],['04','Wall cupboards',14.27,13.0,.35,.66,.7,'cab',1.45],
+  ['04','Sink',14.37,12.0,.45,.6,.02,'steel',.9],['04','Hob',14.32,10.1,.5,.6,.02,'black',.9],
+  ['04','Tall oven & pantry',16.95,10.45,.6,.6,2.2,'counter'],['04','Fridge',16.9,11.05,.65,.6,1.85,'steel'],['04','Base units',16.95,11.65,.6,1.8,.9,'counter'],
+  ['04','Wall cupboards',17.2,11.65,.35,1.8,.7,'cab',1.45],
+  ['05','Dining table 180 × 90',19.45,5.1,.9,1.8,.75,'table'],
+  ['05','Chair',18.95,5.175,.45,.45,.9,'chairE'],['05','Chair',18.95,5.775,.45,.45,.9,'chairE'],['05','Chair',18.95,6.375,.45,.45,.9,'chairE'],
+  ['05','Chair',20.4,5.175,.45,.45,.9,'chairW'],['05','Chair',20.4,5.775,.45,.45,.9,'chairW'],['05','Chair',20.4,6.375,.45,.45,.9,'chairW'],
+  ['05','Sideboard',19.1,3.25,1.6,.45,.8,'wood'],['05','Rug 200 × 300',22.6,4.5,2.0,3.0,.01,'rug'],
+  ['05','3-seat sofa',21.95,4.9,.95,2.2,.85,'sofaE'],['05','Coffee table',23.3,5.4,.6,1.2,.4,'table'],
+  ['05','Armchair',23.2,3.6,.8,.85,.8,'armS'],['05','Armchair',23.2,7.55,.8,.85,.8,'armN'],
+  ['05','Media unit',24.95,5.1,.45,1.8,.5,'wood'],['05','TV 55"',25.33,5.385,.05,1.23,.71,'black',1.0],
+  ['06','Linen cupboard',27.1,3.25,1.8,.6,2.2,'wood'],
+  ['07','WC',30.17,3.25,.36,.65,.4,'white'],['07','Basin',30.3,4.6,.5,.4,.85,'white'],['07','Walk-in shower',30.83,3.25,.9,1.75,.03,'shower'],
+  ['08','Bed 120 × 200',27.0,5.12,1.2,2.05,.5,'bed'],['08','Bedside table',26.55,5.12,.4,.4,.5,'wood'],
+  ['08','Wardrobe',27.2,8.15,1.0,.6,2.2,'wood'],['08','Desk',25.52,6.3,.5,1.0,.75,'table'],['08','Chair',26.05,6.575,.45,.45,.9,'chairW'],
+  ['09','Bed 160 × 200',29.55,5.12,1.6,2.05,.5,'bed'],['09','Bedside table',29.15,5.12,.4,.4,.5,'wood'],['09','Bedside table',31.2,5.12,.4,.4,.5,'wood'],
+  ['09','Wardrobe',28.42,8.15,1.5,.6,2.2,'wood']]
+};
+/*END-INTERIOR-DATA*/
+const ROOMS=INT.rooms.map(r=>Object.assign({},r));
 const polyArea=p=>Math.abs(p.reduce((s,[x,y],i)=>{const [a,b]=p[(i+1)%p.length];return s+x*b-a*y},0))/2;
-ROOMS.forEach(r=>{if(!r.poly){const [a,b,c,d]=r.r;r.poly=[[a,b],[c,b],[c,d],[a,d]];r.size=`${(c-a).toFixed(2)} × ${(d-b).toFixed(2)}`}else r.size='L-shaped';r.area=polyArea(r.poly)});
+ROOMS.forEach(r=>{const [a,b,c,d]=r.r;r.size=`${(c-a).toFixed(2)} × ${(d-b).toFixed(2)}`;r.area=(c-a)*(d-b)});const NET=ROOMS.reduce((a,r)=>a+r.area,0);
 const A={
   plot:PLOT.w*PLOT.d,annex:(ANNEX.x1-ANNEX.x0)*(ANNEX.y1-ANNEX.y0),link:(LINK.x1-LINK.x0)*(LINK.y1-LINK.y0),house:polyArea(HOUSE),
   loggia:(LOGGIA.x1-LOGGIA.x0)*(LOGGIA.y1-LOGGIA.y0),poolGross:(POOL.x1-POOL.x0)*(POOL.y1-POOL.y0),
@@ -238,6 +332,7 @@ const K=[
  ['Floor area ratio',(A.gfa/A.plot).toFixed(2),'single storey'],
  ['Pool water',f1(A.water)+' m²',`${(POOL.x1-POOL.x0-1).toFixed(1)} × ${(POOL.y1-POOL.y0-1).toFixed(1)} m`],
  ['Garden & farming',(A.green/A.plot*100).toFixed(0)+' %',f0(A.green)+' m² of soil'],
+ ['Net room area',f1(NET)+' m²',`new house, inside the walls (gross ${f1(A.house)})`],
  ['Rooms','9','2 bedrooms · bath + guest WC'],
  ['Smallest setback',f1(Math.min(eastSetback,northSetback))+' m',`east ${f1(eastSetback)} · north ${f1(northSetback)}`]
 ];
@@ -316,79 +411,121 @@ function scalebar(svg,x,y,len,step,h=.25){for(let i=0;i<len;i+=step)el(svg,'rect
 /* ---------- coordination checks ---------- */
 {const minPalm=Math.min(...PALMS.map(([x,y])=>Math.hypot(Math.max(POOL.x0-x,0,x-POOL.x1),Math.max(POOL.y0-y,0,y-POOL.y1))));
  const C=[
-  ['crit','!','Water tank inside the bathroom',`The existing 2.4 × 2.4 m tank at the north-east corner overlaps rooms 07 and 09 by about ${f1((31.98-TANK.x0)*(TANK.y1-TANK.y0))} m². Move the tank to the roof or beside the shed, or shorten the house by 1.6 m.`],
+  ['crit','!','Water tank inside the bathroom',`The existing 2.4 × 2.4 m tank at the north-east corner overlaps rooms 07 and 09 by about ${f1((31.98-TANK.x0)*(TANK.y1-TANK.y0))} m². It stands where the bathroom is. Move the tank (to the roof or beside the shed) or shorten the house by 1.6 m.`],
   ['warn','i','East setback is '+f1(eastSetback)+' m',`Clear of the neighbour's wall by ${f1(eastSetback)} m. Check the local minimum with the municipality before permit drawings.`],
-  ['good','✓','Palms kept clear of the pool',`Nearest palm trunk is ${f1(minPalm)} m from the pool edge (rule: at least 3 m for roots).`],
+  ['good','✓','Palms kept clear of the pool',`Nearest palm trunk is ${f1(minPalm)} m from the pool edge.`],
   ['good','✓','Driveway runs gate to door','Straight 6 m drive from the gate in the south wall to the existing building, with a turning court for two cars.'],
   ['good','✓','House joined to the existing building',`Glazed link ${f1(LINK.x1-LINK.x0)} × ${f1(LINK.y1-LINK.y0)} m into the entrance hall.`]];
  $('checks').innerHTML=C.map(([k,ic,t,p])=>`<div class="check ${k}"><span class="ic" aria-hidden="true">${ic}</span><b>${t} <span class="pill ${k}">${k==='crit'?'Clash':k==='warn'?'Check':'OK'}</span></b><p>${p}</p></div>`).join('')}
 
-/* ---------- A-102 floor plan ---------- */
+/* ---------- A-102 furnished floor plan (walls, doors and furniture from INT, true size) ---------- */
 {const s=$('plan');defs(s,'p');
   el(s,'rect',{x:TERRACE.x0,y:TERRACE.y0,width:TERRACE.x1-TERRACE.x0,height:TERRACE.y1-TERRACE.y0,fill:'url(#p-tile)'});
   el(s,'rect',{x:POOL.x0+.5,y:POOL.y0+.5,width:POOL.x1-POOL.x0-1,height:POOL.y1-POOL.y0-1,fill:'var(--water)',stroke:'var(--ink2)','stroke-width':.04});
   el(s,'rect',{x:POOL.x0,y:POOL.y0,width:POOL.x1-POOL.x0,height:POOL.y1-POOL.y0,fill:'none',stroke:'var(--ink2)','stroke-width':.04});
-  el(s,'text',{x:24.9,y:17.2,'font-size':.45,'text-anchor':'middle'},`POOL ${(POOL.x1-POOL.x0-1).toFixed(2)} × ${(POOL.y1-POOL.y0-1).toFixed(2)}`);
-  el(s,'rect',{x:14.97,y:16.5,width:1.89,height:2,fill:'var(--s3)','fill-opacity':.35,stroke:'var(--ink2)','stroke-width':.04});el(s,'text',{x:15.9,y:19.1,'font-size':.35,'text-anchor':'middle'},'FOUNTAIN');
+  el(s,'text',{x:24.9,y:15.6,'font-size':.4,'text-anchor':'middle'},`POOL ${(POOL.x1-POOL.x0-1).toFixed(2)} × ${(POOL.y1-POOL.y0-1).toFixed(2)}`);
+  el(s,'rect',{x:14.97,y:16.5,width:1.89,height:2,fill:'var(--s3)','fill-opacity':.35,stroke:'var(--ink2)','stroke-width':.04});
   el(s,'rect',{x:LOGGIA.x0,y:LOGGIA.y0,width:LOGGIA.x1-LOGGIA.x0,height:LOGGIA.y1-LOGGIA.y0,fill:'url(#p-hatch)'});
-  el(s,'text',{x:24.9,y:10.35,'font-size':.4,'text-anchor':'middle'},`ARCADE (LOGGIA) · ${f1(A.loggia)} m²`);
-  // arcade piers
-  const step=(LOGGIA.x1-LOGGIA.x0)/6;for(let i=0;i<=6;i++){const x=LOGGIA.x0+i*step;el(s,'rect',{x:x-(i===0?0:i===6?.4:.2),y:10.82,width:i===0||i===6?.4:.4,height:.35,fill:'var(--poche)'})}
-  // existing building
+  el(s,'text',{x:24.9,y:10.35,'font-size':.34,'text-anchor':'middle'},`ARCADE (OUTDOOR) · ${f1(A.loggia)} m²`);
+  const step=(LOGGIA.x1-LOGGIA.x0)/6;for(let i=0;i<=6;i++){const x=LOGGIA.x0+i*step;el(s,'rect',{x:x-(i===0?0:i===6?.4:.2),y:10.82,width:.4,height:.35,fill:'var(--poche)'})}
   el(s,'rect',{x:ANNEX.x0,y:ANNEX.y0,width:10,height:8,fill:'url(#p-hatch)',stroke:'var(--poche)','stroke-width':.3});
-  el(s,'text',{x:6,y:6.8,'font-size':.5,'text-anchor':'middle','font-weight':600},'EXISTING BUILDING');el(s,'text',{x:6,y:7.5,'font-size':.4,'text-anchor':'middle'},'10.00 × 8.00 · 80 m² · kept');
-  // link
+  el(s,'text',{x:10.2,y:8.3,'font-size':.26,'text-anchor':'middle','font-weight':600},'EXISTING');el(s,'text',{x:10.2,y:8.7,'font-size':.24,'text-anchor':'middle'},'10 × 8 m');
   el(s,'rect',{x:LINK.x0,y:LINK.y0,width:LINK.x1-LINK.x0,height:LINK.y1-LINK.y0,fill:'var(--glass)','fill-opacity':.5});
-  for(const y of[LINK.y0,LINK.y1])el(s,'line',{x1:LINK.x0,y1:y,x2:LINK.x1,y2:y,stroke:'var(--accent)','stroke-width':.1});
-  el(s,'text',{x:12.5,y:5.7,'font-size':.35,'text-anchor':'middle'},'LINK');
-  // rooms
+  for(const y of[LINK.y0,LINK.y1])el(s,'line',{x1:LINK.x0,y1:y,x2:LINK.x1,y2:y,stroke:'var(--accent)','stroke-width':.08});
+  el(s,'text',{x:12.5,y:5.6,'font-size':.3,'text-anchor':'middle'},'LINK');
+  el(s,'path',{d:'M11.9 6.75v.55M13.1 6.75v.55',stroke:'var(--ink2)','stroke-width':.03});el(s,'text',{x:12.5,y:7.7,'font-size':.24,'text-anchor':'middle',fill:'var(--ink2)'},'front door');
+  // rooms, clickable
   const roomEls={};
-  for(const r of ROOMS){const g=el(s,'g',{class:'room',tabindex:0,role:'button','aria-label':`${r.no} ${r.name}, ${f1(r.area)} square metres`});
-    const p=el(g,'polygon',{points:pts(r.poly),fill:'var(--white)',stroke:'var(--poche)','stroke-width':.12});roomEls[r.no]=p;
-    const cx=r.poly.reduce((a,q)=>a+q[0],0)/r.poly.length,cy=r.poly.reduce((a,q)=>a+q[1],0)/r.poly.length+(r.no==='09'?.5:0);
-    const xs=r.poly.map(q=>q[0]),wid=Math.max(...xs)-Math.min(...xs),small=r.area<7,nm=r.name.toUpperCase(),fs=Math.min(.4,(wid-.4)/(nm.length*.62));
-    el(g,'text',{x:cx,y:cy-(small?.05:.35),'font-size':small?.32:.36,'text-anchor':'middle','font-weight':600,fill:'var(--accent)'},r.no);
-    if(!small)el(g,'text',{x:cx,y:cy+.1,'font-size':fs,'text-anchor':'middle','font-weight':600},nm);
-    el(g,'text',{x:cx,y:cy+(small?.4:.55),'font-size':small?.28:.32,'text-anchor':'middle',fill:'var(--ink2)'},f1(r.area)+' m²');
-    const pick=()=>select(r.no);g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});
-    g.addEventListener('pointermove',e=>showTip(e,`${r.no} ${r.name} · ${r.size} m · ${f1(r.area)} m²`));g.addEventListener('pointerleave',hideTip)}
-  // external walls on top
-  el(s,'polygon',{points:pts(HOUSE),fill:'none',stroke:'var(--poche)','stroke-width':.3,'pointer-events':'none'});
-  // openings: gaps in walls, then door leaves and swings
-  const paper='var(--white)';
-  function gap(x0,y0,x1,y1,w=.34){const horiz=y0===y1;el(s,'rect',horiz?{x:x0,y:y0-w/2,width:x1-x0,height:w,fill:paper}:{x:x0-w/2,y:y0,width:w,height:y1-y0,fill:paper,'pointer-events':'none'})}
-  function door(x0,y0,x1,y1,dir){gap(x0,y0,x1,y1);const horiz=y0===y1,len=horiz?x1-x0:y1-y0;
-    if(horiz){const ty=y0+dir*len;el(s,'line',{x1:x0,y1:y0,x2:x0,y2:ty,stroke:'var(--ink)','stroke-width':.05});el(s,'path',{d:`M${x0} ${ty}A${len} ${len} 0 0 ${dir>0?0:1} ${x1} ${y0}`,fill:'none',stroke:'var(--ink2)','stroke-width':.03,'stroke-dasharray':'.1 .07'})}
-    else{const tx=x0+dir*len;el(s,'line',{x1:x0,y1:y0,x2:tx,y2:y0,stroke:'var(--ink)','stroke-width':.05});el(s,'path',{d:`M${tx} ${y0}A${len} ${len} 0 0 ${dir>0?1:0} ${x0} ${y1}`,fill:'none',stroke:'var(--ink2)','stroke-width':.03,'stroke-dasharray':'.1 .07'})}}
-  function glazed(x0,y0,x1,y1){gap(x0,y0,x1,y1,.36);const horiz=y0===y1;el(s,'line',horiz?{x1:x0,y1:y0,x2:x1,y2:y0,stroke:'var(--accent)','stroke-width':.08}:{x1:x0,y1:y0,x2:x0,y2:y1,stroke:'var(--accent)','stroke-width':.08})}
-  glazed(14.02,4.45,14.02,6.55);                          // link into hall
-  for(const x of[19.58,21.94,24.3,26.67,29.03])glazed(x,9,x+1.17,9); // shuttered doors to the arcade
-  door(15.23,15,16.59,15,1);                               // kitchen to patio
-  gap(17.8,4.2,17.8,5.6);                                  // hall to living, open arch
-  gap(15.9,7,17.7,7);gap(15.9,9,17.7,9);                   // passage open both ends
-  door(15.8,7.4,15.8,8.2,-1);                              // WC
-  door(25,3.3,25,4.2,1);                                   // living to lobby
-  door(29.3,3.4,29.3,4.2,1);                               // bathroom
-  door(25.4,4.4,26.2,4.4,1);door(28.45,4.4,29.25,4.4,1);   // bedrooms
-  for(const [x0,x1] of[[19,21.5],[27,29.5]])glazed(x0,3,x1,3); // north windows
-  glazed(14.02,10.5,14.02,13.5);                           // kitchen west window
+  for(const r of ROOMS){const [a,b,c,d]=r.r;const g=el(s,'g',{class:'room',tabindex:0,role:'button','aria-label':`${r.no} ${r.name}, ${r.size} metres, ${f1(r.area)} square metres`});
+    roomEls[r.no]=el(g,'rect',{x:a,y:b,width:c-a,height:d-b,fill:'var(--white)'});
+    const pick=()=>select(r.no,true);g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}});
+    g.addEventListener('pointermove',e=>showTip(e,`${r.no} ${r.name} · clear ${r.size} m · ${f1(r.area)} m²`));g.addEventListener('pointerleave',hideTip)}
+  // furniture
+  const FILL={wood:'var(--hair)',table:'var(--hair)',counter:'var(--pave)',cab:'none',white:'var(--sheet)',steel:'var(--hair)',black:'var(--ink2)',rug:'none',bed:'var(--sheet)',shower:'var(--glass)'};
+  for(const f of INT.furniture){const [no,name,x,y,w,d,h,kind,z0=0]=f;const k=kind.replace(/[EWNS]$/,'').replace('chair','table').replace('sofa','wood').replace('arm','wood');
+    const g=el(s,'g',{'pointer-events':'visibleFill'});
+    const dash=(kind==='cab'||kind==='rug')?{'stroke-dasharray':kind==='rug'?'.12 .08':'.06 .05'}:{};
+    el(g,'rect',Object.assign({x,y,width:w,height:d,rx:kind==='sofaE'||kind.startsWith('arm')?.06:0,fill:FILL[k]||'var(--hair)',stroke:'var(--ink2)','stroke-width':kind==='rug'?.02:.025},dash));
+    if(kind==='bed'){el(g,'rect',{x:x+.08,y:y+.12,width:w-.16,height:.35,fill:'none',stroke:'var(--ink2)','stroke-width':.02});el(g,'line',{x1:x,y1:y+.6,x2:x+w,y2:y+.6,stroke:'var(--ink2)','stroke-width':.02})}
+    if(kind==='sofaE'){el(g,'rect',{x:x+.2,y:y+.18,width:w-.2,height:d-.36,fill:'none',stroke:'var(--ink2)','stroke-width':.02})}
+    if(kind==='white'&&name==='WC')el(g,'ellipse',{cx:x+w/2,cy:y+d*.62,rx:w*.42,ry:d*.3,fill:'none',stroke:'var(--ink2)','stroke-width':.02});
+    if(kind==='shower')el(g,'line',{x1:x,y1:y,x2:x,y2:y+1,stroke:'var(--accent)','stroke-width':.05});
+    if(kind==='steel'&&name==='Sink')el(g,'rect',{x:x+.05,y:y+.06,width:w-.1,height:d-.12,rx:.05,fill:'none',stroke:'var(--ink2)','stroke-width':.02});
+    if(kind==='black'&&name==='Hob')for(const [cx,cy] of[[.13,.15],[.37,.15],[.13,.45],[.37,.45]])el(g,'circle',{cx:x+cx,cy:y+cy,r:.08,fill:'none',stroke:'var(--sheet)','stroke-width':.02});
+    const size=`${Math.round(w*100)} × ${Math.round(d*100)}${h>.02?' × '+Math.round(h*100):''} cm`;
+    g.addEventListener('pointermove',e=>showTip(e,`${name} · ${size}${z0?' · mounted at '+f1(z0)+' m':''}`));g.addEventListener('pointerleave',hideTip)}
+  // walls (poche) then openings cut into them
+  for(const [id,w] of Object.entries(INT.walls)){const [a,b,c,d]=w;el(s,'rect',{x:a,y:b,width:c-a,height:d-b,fill:'var(--poche)','pointer-events':'none'})}
+  for(const o of INT.openings){const [id,f,t,sill,head,type,hinge,side]=o,w=INT.walls[id],[a,b,c,d]=w,hz=(c-a)>(d-b),L=t-f;
+    el(s,'rect',hz?{x:f,y:b-.005,width:L,height:d-b+.01,fill:'var(--white)','pointer-events':'none'}:{x:a-.005,y:f,width:c-a+.01,height:L,fill:'var(--white)','pointer-events':'none'});
+    const ln=(x1,y1,x2,y2,st,sw)=>el(s,'line',{x1,y1,x2,y2,stroke:st,'stroke-width':sw,'pointer-events':'none'});
+    if(type==='win'||type==='glazed'){const m=hz?(b+d)/2:(a+c)/2,q=hz?(d-b)/4:(c-a)/4;
+      for(const off of[-q,q])hz?ln(f,m+off,t,m+off,'var(--accent)',.03):ln(m+off,f,m+off,t,'var(--accent)',.03);
+      if(type==='glazed')hz?ln(f,m,t,m,'var(--accent)',.03):ln(m,f,m,t,'var(--accent)',.03)}
+    const leaf=(hx,hy,len,ang0,ang1)=>{const p=(an)=>[hx+len*Math.cos(an),hy+len*Math.sin(an)];const [ex,ey]=p(ang1),[sx,sy]=p(ang0);
+      ln(hx,hy,ex,ey,'var(--ink)',.04);const sweep=((ang1-ang0+2*Math.PI)%(2*Math.PI))<Math.PI?0:1;
+      el(s,'path',{d:`M${sx} ${sy}A${len} ${len} 0 0 ${sweep?0:1} ${ex} ${ey}`,fill:'none',stroke:'var(--ink2)','stroke-width':.02,'stroke-dasharray':'.08 .06','pointer-events':'none'})};
+    if(type==='door'||type==='french'){const face=side>0?(hz?d:c):(hz?b:a);
+      const one=(hEnd,len)=>{const hx=hz?(hEnd==='a'?f:t):face,hy=hz?face:(hEnd==='a'?f:t);
+        const along=hz?(hEnd==='a'?0:Math.PI):(hEnd==='a'?Math.PI/2:-Math.PI/2),out=hz?(side>0?Math.PI/2:-Math.PI/2):(side>0?0:Math.PI);leaf(hx,hy,len,along,out)};
+      if(type==='door')one(hinge,L);else{one('a',L/2);one('b',L/2)}}}
+  // room labels
+  const LP={'01':[15.9,5.9,3],'02':[15.0,8.05,1.3],'03':[16.7,7.85,1.5],'04':[15.9,12.6,1.9],'05':[22.05,7.85,2.1],'06':[26.6,4.5,1.2],'07':[30.4,4.25,1.0],'08':[26.35,7.85,1.6],'09':[28.92,6.9,1.1]};
+  for(const r of ROOMS){const [cx,cy,lw]=LP[r.no],nm=r.name.toUpperCase();let lines=[nm];if(nm.length*.6*.28>lw&&nm.includes(' '))lines=[nm.slice(0,nm.lastIndexOf(' ')),nm.slice(nm.lastIndexOf(' ')+1)];
+    const fs=Math.min(.28,...lines.map(l=>lw/(l.length*.6))),top=cy-(lines.length-1)*fs*1.1;
+    el(s,'text',{x:cx,y:top-fs*1.15,'font-size':.24,'text-anchor':'middle','font-weight':600,fill:'var(--accent)','pointer-events':'none'},r.no);
+    lines.forEach((l,i)=>el(s,'text',{x:cx,y:top+i*fs*1.1,'font-size':fs,'text-anchor':'middle','font-weight':600,'pointer-events':'none'},l));
+    const sz=lw<1.3?[f1(r.area)+' m²']:[`${r.size}`,`${f1(r.area)} m²`];sz.forEach((t,i)=>el(s,'text',{x:cx,y:cy+.3+i*.25,'font-size':.21,'text-anchor':'middle',fill:'var(--ink2)','pointer-events':'none'},t))}
   // tank clash overlay
-  el(s,'rect',{x:TANK.x0,y:TANK.y0,width:2.4,height:2.4,fill:'var(--crit)','fill-opacity':.12,stroke:'var(--crit)','stroke-width':.08,'stroke-dasharray':'.2 .12','pointer-events':'none'});
-  // dimensions
-  dimH(s,14.02,31.98,3,'17.96',-1);dimH(s,1,11,3,'10.00',-1);dimH(s,11,14.02,3,'3.02',-1);
-  dimV(s,3,9,31.98,'6.00',1.1);dimV(s,9,15,14.02,'6.00',-1.1);dimV(s,3,11,1,'8.00',-.6);
-  north(s,32.8,19.6,.7);scalebar(s,1,20.6,5,1,.2);
+  el(s,'rect',{x:TANK.x0,y:TANK.y0,width:2.4,height:2.4,fill:'var(--crit)','fill-opacity':.08,stroke:'var(--crit)','stroke-width':.06,'stroke-dasharray':'.2 .12','pointer-events':'none'});
+  // dimensions: outside, then clear room widths
+  dimH(s,14.02,31.98,3,'17.96 outside',-1.45);
+  for(const [x0,x1] of[[14.27,17.55],[17.8,25.4],[25.52,29.32],[29.44,31.73]])dimH(s,x0,x1,3,(x1-x0).toFixed(2),-.6);
+  dimV(s,3,9,31.98,'6.00',1.5);dimV(s,3.25,8.75,31.98,'5.50',.75);dimV(s,9.06,14.75,14.02,'5.69',-.55);dimV(s,9,15,14.02,'6.00',-1.15);
+  north(s,33.0,14.3,.55);scalebar(s,10.2,15.7,3,1,.15);
   window.__rooms=roomEls;
 }
+
+/* ---------- interior design: per-room notes, furniture sizes and clearance checks ---------- */
+// each check: [label, measured m, rule text, status]; measured values come from the furnished plan (INT)
+const DESIGN={
+ '01':{idea:'A cool, shaded arrival: handmade terracotta floor, white lime walls, a pierced brass lantern overhead and a carved timber bench. The coat cupboard keeps the hall clear.',
+  checks:[['Opening from the glazed link',2.00,'clear width','good'],['Arch into the living room',1.40,'clear width','good']]},
+ '02':{idea:'Zellige to 1.2 m with lime plaster above, a small basin and a mirror in a plaster niche.',
+  checks:[['Space in front of the WC',.88,'at least 0.6 m','good'],['WC centre to side wall',.40,'at least 0.4 m','good']]},
+ '03':{idea:'Kept open: it links hall, kitchen and dining, so food goes from the kitchen to the table in a few steps.',checks:[['Passage width',1.69,'at least 0.9 m','good']]},
+ '04':{idea:'Painted timber cupboards in deep teal, a pale stone worktop, a zellige splashback and encaustic cement tiles on the floor. The side door opens onto the arcade for meals outside.',
+  checks:[['Aisle between the two runs',2.08,'at least 1.07 m (1.22 m for two cooks)','good'],['Sink to hob',1.90,'1.2–2.7 m per leg, front-centre to front-centre','good'],['Hob to fridge',2.24,'1.2–2.7 m per leg','good'],['Fridge to sink',2.24,'1.2–2.7 m per leg','good'],['Work triangle, total',6.38,'at most 7.9 m','good'],['Wall cupboards above the worktop',.55,'0.5–0.6 m','good']]},
+ '05':{idea:'One long room: dining by the garden door, lounge facing the media wall. Terracotta floor, decorative timber ceiling beams, a red-and-indigo rug, linen upholstery with indigo cushions.',
+  checks:[['Behind the west dining chairs',1.15,'at least 0.9 m to walk behind','good'],['Table edge to sofa back',1.60,'at least 0.9 m','good'],['Sofa to coffee table',.40,'0.4–0.45 m','good'],['Sofa to 55" TV',2.43,'2.1–3.5 m (1.5–2.5 × the 1.40 m diagonal)','good']]},
+ '06':{idea:'A linen cupboard and a small high window. Terracotta continues from the living room.',checks:[['Corridor at the cupboard',1.15,'at least 0.9 m','good'],['Corridor elsewhere',1.75,'at least 0.9 m','good']]},
+ '07':{idea:'Zellige to 1.2 m and full height in the walk-in shower, a lime-plaster (tadelakt-style) finish above, a small basin with a brass tap.',
+  checks:[['Space in front of the WC',.70,'at least 0.6 m','good'],['WC centre to the shower screen',.48,'at least 0.4 m','good'],['Shower',.90,'at least 0.9 × 0.9 m (this one is 0.90 × 1.75)','good'],['Gap into the shower',.75,'at least 0.6 m','good']]},
+ '08':{idea:'A guest or child room. A 120 cm bed is the largest that still leaves room for a desk and a wardrobe here; two 90 cm singles would not fit with both.',
+  checks:[['Bed foot to wardrobe',.98,'at least 0.9 m','good'],['Beside the bed (door side)',1.48,'at least 0.6 m','good']]},
+ '09':{idea:'Timber floor, a carved headboard, a 150 cm wardrobe on the blank wall and a high window towards the neighbour for privacy.',
+  checks:[['Bed foot to wardrobe',.98,'at least 0.9 m','good'],['Beside the bed, door side',1.23,'at least 0.6 m','good'],['Beside the bed, east side',.58,'at least 0.6 m. A 150 cm bed would give 0.68 m','warn']]}};
+const FLOORS={terracotta:'Handmade terracotta, 30 × 30 cm',zellige:'Zellige, 10 × 10 cm',encaustic:'Encaustic cement tile, 20 × 20 cm',timber:'Timber boards'};
+function roomDetail(no){const r=ROOMS.find(q=>q.no===no),D=DESIGN[no];
+  const items=INT.furniture.filter(f=>f[0]===no);const seen={};const rows=[];
+  for(const f of items){const [,name,,,w,d,h,,z0]=f;const key=name+w+d+h;if(seen[key]){seen[key].n++;continue}seen[key]={name,w,d,h,z0,n:1};rows.push(seen[key])}
+  const pill=k=>`<span class="pill ${k}">${k==='good'?'OK':'Tight'}</span>`;
+  $('int-room').innerHTML=`<div class="int-head"><span class="tag">${r.no}</span> <b>${r.name}</b> <span class="mono muted">clear ${r.size} m · ${f1(r.area)} m² · ${FLOORS[r.floor]}</span></div>
+   <p class="note" style="margin:6px 0 10px">${D.idea}</p>
+   ${rows.length?`<table class="int-t"><thead><tr><th>Furniture</th><th class="n">W × D × H cm</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${x.n>1?x.n+' × ':''}${x.name}${/^Bed \d/.test(x.name)?' <span class="muted">(depth with headboard)</span>':''}${x.z0?` <span class="muted">(fixed at ${f1(x.z0)} m)</span>`:''}</td><td class="n">${Math.round(x.w*100)} × ${Math.round(x.d*100)}${x.h>.02?' × '+Math.round(x.h*100):''}</td></tr>`).join('')}</tbody></table>`:''}
+   <table class="int-t" style="margin-top:10px"><thead><tr><th>Check</th><th class="n">Measured</th><th>Rule</th><th></th></tr></thead><tbody>${D.checks.map(([l,v,rule,k])=>`<tr><td>${l}</td><td class="n">${v.toFixed(2)} m</td><td class="muted">${rule}</td><td>${pill(k)}</td></tr>`).join('')}</tbody></table>`;
+  document.querySelectorAll('#int-rooms button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.no===no)))}
+$('int-rooms').innerHTML=ROOMS.map(r=>`<button data-no="${r.no}" aria-pressed="false">${r.no} ${r.name}</button>`).join('');
+$('int-rooms').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(b.dataset.no)});
 
 /* ---------- room schedule ---------- */
 const tb=$('room-table').tBodies[0];
 for(const r of ROOMS){const tr=document.createElement('tr');tr.dataset.no=r.no;
-  for(const [v,c] of[[r.no,'tag'],[r.name,''],[r.size,'n'],[f1(r.area),'n'],[r.floor,'']]){const td=document.createElement('td');td.textContent=v;if(c==='n')td.className='n';if(c==='tag')td.innerHTML=`<span class="tag">${v}</span>`;tr.appendChild(td)}
+  for(const [v,c] of[[r.no,'tag'],[r.name,''],[r.size,'n'],[f1(r.area),'n'],[FLOORS[r.floor],'']]){const td=document.createElement('td');td.textContent=v;if(c==='n')td.className='n';if(c==='tag')td.innerHTML=`<span class="tag">${v}</span>`;tr.appendChild(td)}
   tr.addEventListener('click',()=>select(r.no));tb.appendChild(tr)}
 const roomSum=ROOMS.reduce((a,r)=>a+r.area,0);
-$('room-table').tFoot.innerHTML=`<tr><td></td><td>New house, total</td><td></td><td class="n">${f1(roomSum)}</td><td></td></tr><tr><td></td><td class="muted" style="font-weight:400">+ glazed link ${f1(A.link)} · arcade ${f1(A.loggia)} (outdoor) · existing ${f0(A.annex)}</td><td></td><td></td><td></td></tr>`;
-function select(no){for(const tr of tb.rows)tr.classList.toggle('hl',tr.dataset.no===no);
+$('room-table').tFoot.innerHTML=`<tr><td></td><td>Rooms, total</td><td></td><td class="n">${f1(roomSum)}</td><td></td></tr><tr><td></td><td class="muted" style="font-weight:400">Walls take ${f1(A.house-roomSum)} m² of the ${f1(A.house)} m² gross. Not counted: glazed link ${f1(A.link)}, arcade ${f1(A.loggia)} (outdoor), existing building ${f0(A.annex)}</td><td></td><td></td><td></td></tr>`;
+function select(no,fromPlan){for(const tr of tb.rows)tr.classList.toggle('hl',tr.dataset.no===no);roomDetail(no);
   for(const k in window.__rooms)window.__rooms[k].setAttribute('fill',k===no?'color-mix(in srgb, var(--accent) 22%, var(--white))':'var(--white)');
   const row=[...tb.rows].find(r=>r.dataset.no===no);if(row&&innerWidth<=980)row.scrollIntoView({block:'nearest',behavior:'smooth'})}
 
@@ -410,7 +547,7 @@ function select(no){for(const tr of tb.rows)tr.classList.toggle('hl',tr.dataset.
   const step=(LOGGIA.x1-LOGGIA.x0)/6,rad=.756;let d=`M${LOGGIA.x0} 0V${Z(3)}H${LOGGIA.x1}V0Z`;
   for(let i=0;i<6;i++){const cx=LOGGIA.x0+step*(i+.5);d+=`M${cx-rad} 0V${Z(2.4-rad)}A${rad} ${rad} 0 0 1 ${cx+rad} ${Z(2.4-rad)}V0Z`}
   el(s,'path',{d,fill:'var(--white)','fill-rule':'evenodd',stroke:'var(--poche)','stroke-width':.05});
-  for(let i=0;i<6;i++){const cx=LOGGIA.x0+step*(i+.5);el(s,'rect',{x:cx-.45,y:Z(1.8),width:.9,height:1.7,fill:'var(--poche)','fill-opacity':.35})}
+  for(let i=0;i<6;i++){if(i===4)continue;const cx=LOGGIA.x0+step*(i+.5),door=i===0,w=door?1.2:1.0;el(s,'rect',{x:cx-w/2,y:Z(2.3),width:w,height:door?2.3:1.4,fill:'var(--poche)','fill-opacity':.35})} // openings as on the furnished plan; bay 5 is the wardrobe wall
   el(s,'polygon',{points:`17.61,${Z(3.05)} 32.17,${Z(3.05)} 32.17,${Z(3.45)} 17.61,${Z(3.45)}`,fill:'var(--roof)',stroke:'var(--poche)','stroke-width':.04});
   // kitchen wing in front with pyramid roof
   el(s,'rect',{x:14.02,y:Z(3.3),width:3.78,height:3.3,fill:'var(--white)',stroke:'var(--poche)','stroke-width':.06});
@@ -422,23 +559,19 @@ function select(no){for(const tr of tb.rows)tr.classList.toggle('hl',tr.dataset.
   scalebar(s,0,1.05,5,1,.15);
 }
 
-/* ---------- programme ---------- */
-{const P=[['Permits & working drawings',0,2,1],['Site clearing & set-out',2,2.6,1],['Foundations',2.6,4,1],['Walls & arcade',4,6,1],['Roofs',6,7,1],['Pool shell',4.5,6.5,0],['Plumbing & electrics',6,8,0],['Finishes & joinery',7.5,10,1],['Solar, battery & water',8.5,10,0],['Garden & paving',9,11.2,0],['Snagging & handover',11.2,12,1]];
- const g=$('gantt');g.innerHTML=`<span></span><div class="months">${Array.from({length:12},(_,i)=>`<span>M${i+1}</span>`).join('')}</div>`+P.map(([n,a,b,c])=>`<span>${n}</span><div class="track"><i class="${c?'crit':''}" style="left:${a/12*100}%;width:${(b-a)/12*100}%" data-t="${n}: month ${f1(a)} to ${f1(b)}"></i></div>`).join('');
- g.querySelectorAll('i').forEach(i=>{i.addEventListener('pointermove',e=>showTip(e,i.dataset.t));i.addEventListener('pointerleave',hideTip)})}
-
-/* ---------- cost estimate ---------- */
-{const KEY='pg-plan-rates-v1';let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
- const items=[
-  ['house','New house, finished',A.house,'m²',22000],['link','Glazed link',A.link,'m²',30000],['loggia','Arcade (covered loggia)',A.loggia,'m²',9000],
-  ['pool','Pool with plant and lighting',A.water,'m² water',35000],['terrace','Terrace paving',A.terrace,'m²',2500],
-  ['solar','Solar 12.6 kWp + 10 kWh battery',1,'lump sum',530000],['garden','Garden, irrigation, beds',1,'lump sum',250000]];
+/* ---------- quantities for quotes: no rates are assumed; type your contractor's prices ---------- */
+{const KEY='pg-plan-quotes-v2';let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+ const items=[['house','New house, finished (gross)',A.house,'m²'],['link','Glazed link',A.link,'m²'],['loggia','Arcade (covered loggia)',A.loggia,'m²'],
+  ['pool','Pool with plant and lighting',A.water,'m² water'],['terrace','Terrace paving',A.terrace,'m²'],['solar','Solar and battery',1,'lump sum'],['garden','Garden, irrigation, beds',1,'lump sum']];
  const tb=$('cost-table').tBodies[0];
- tb.innerHTML=items.map(([k,n,q,u,r])=>`<tr><td>${n}</td><td class="n">${u==='lump sum'?'1':f1(q)} <span class="muted">${u}</span></td><td class="n"><input id="rate-${k}" type="number" min="0" step="500" value="${saved[k]??r}" aria-label="Rate for ${n}"></td><td class="n" id="amt-${k}"></td></tr>`).join('');
- function calc(){let sub=0;const store={};for(const [k,,q] of items){const v=Math.max(0,+$('rate-'+k).value||0);store[k]=v;const a=v*q;sub+=a;$('amt-'+k).textContent=f0(a)}
-  const cont=sub*.1;$('cost-table').tFoot.innerHTML=`<tr><td style="font-weight:400">Contingency 10 %</td><td></td><td></td><td class="n" style="font-weight:400">${f0(cont)}</td></tr><tr><td>Total</td><td></td><td></td><td class="n tot">${f0(sub+cont)}</td></tr><tr><td class="muted" style="font-weight:400" colspan="4">≈ ${f0((sub+cont)/(A.house+A.link))} EGP per m² of new floor area, all items included</td></tr>`;
+ tb.innerHTML=items.map(([k,n,q,u])=>`<tr><td>${n}</td><td class="n">${u==='lump sum'?'1':f1(q)} <span class="muted">${u}</span></td><td class="n"><input id="rate-${k}" type="number" min="0" step="any" placeholder="quote" value="${saved[k]??''}" aria-label="Your quoted rate for ${n}"></td><td class="n" id="amt-${k}"></td></tr>`).join('');
+ function calc(){let sub=0,filled=0;const store={};for(const [k,,q] of items){const raw=$('rate-'+k).value;if(raw!==''){store[k]=raw;filled++}const v=Math.max(0,+raw||0),a=v*q;sub+=a;$('amt-'+k).textContent=raw===''?'—':f0(a)}
+  $('cost-table').tFoot.innerHTML=`<tr><td>Total of the lines you priced</td><td></td><td></td><td class="n tot">${filled?f0(sub):'—'}</td></tr><tr><td class="muted" style="font-weight:400" colspan="4">${filled}/${items.length} lines priced${filled?` · ≈ ${f0(sub/(A.house+A.link))} per m² of new floor area`:''}</td></tr>`;
   try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
  tb.addEventListener('input',calc);calc()}
+roomDetail('05');
+$('int-sw').innerHTML=[['#f6f4ee','Lime white'],['#b8643a','Terracotta'],['#3b6470','Painted teal'],['#2f5d8a','Indigo'],['#1f7a73','Zellige green'],['#c9a227','Ochre'],['#8e2f23','Rug red'],['#6b4226','Walnut']].map(([c,n])=>`<div><i style="background:${c}"></i>${n}</div>`).join('');
+$('int-shots').innerHTML=[['living','Living & dining, from the garden door'],['kitchen','Kitchen, from the patio door'],['bedroom','Main bedroom'],['cutaway','Cutaway, roofs off']].map(([f,c])=>`<figure><a href="https://claude.ai/artifact/DAWwNEqH81ijiH1fp7B5bE" target="_blank" rel="noopener"><img src="renders/interior/${f}.jpg" alt="${c}, rendered from the 3D model" loading="lazy" width="1200" height="800"></a><figcaption>${c}</figcaption></figure>`).join('');
 })();
 </script>
 </body>
